@@ -1,0 +1,11 @@
+.DS_Store
+._*
+*.local
+*.bak
+*.orig
+*.log
+*.tar
+*.tar.gz
+*.zip
+*.img.gz
+*.NVRAM*
