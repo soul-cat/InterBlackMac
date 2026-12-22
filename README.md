@@ -1,18 +1,18 @@
 # InterBlackMac
 
-Multi-model OpenCore EFI collection for Intel Hackintosh systems, currently including:
+多机型 OpenCore EFI 资料库，目前包含：
 
-| Machine | Target macOS | EFI path |
+| 机型 | 目标系统 | EFI 路径 |
 |---|---:|---|
-| Desktop — MSI B760 / i5-12400F / RX 6600 XT | macOS 15 Sequoia | [`desktop/macOS-15/EFI`](desktop/macOS-15/EFI) |
-| Desktop — MSI B760 / i5-12400F / RX 6600 XT | macOS 26 Tahoe | [`desktop/macOS-26/EFI`](desktop/macOS-26/EFI) |
-| Samsung Galaxy Book Flex 930QCG / NP930QCG | macOS 26 Tahoe | [`930QCG/EFI`](930QCG/EFI) |
+| 台式机 — MSI B760 / i5-12400F / RX 6600 XT | macOS 15 Sequoia | [`desktop/macOS-15/EFI`](desktop/macOS-15/EFI) |
+| 台式机 — MSI B760 / i5-12400F / RX 6600 XT | macOS 26 Tahoe | [`desktop/macOS-26/EFI`](desktop/macOS-26/EFI) |
+| 三星 Galaxy Book Flex 930QCG / NP930QCG | macOS 26 Tahoe | [`930QCG/EFI`](930QCG/EFI) |
 
-The repository is intended as a public, extensible reference for multiple machines. Each machine keeps its own EFI, ACPI, USB mapping, SMBIOS, kexts and boot arguments.
+这是一个面向多台机器的公开参考资料库。后续可按机型继续增加目录；每个机型保留独立的 EFI、ACPI、USB 映射、SMBIOS、kext 和启动参数，不能互相混用。
 
-## Important privacy notice
+## 重要：隐私与身份字段
 
-All published `config.plist` files have had their real machine identity fields cleared:
+仓库中所有 `config.plist` 都已清空真实机器身份字段：
 
 ```text
 SystemSerialNumber = ""
@@ -21,51 +21,51 @@ SystemUUID         = ""
 ROM                = ""
 ```
 
-You MUST generate your own SMBIOS identity before using any EFI. Never reuse the original machine's serial, MLB, UUID or ROM. The original raw backups are not included in this repository history.
+使用前必须为自己的机器生成新的 SMBIOS 身份，不要复用原机器的序列号、MLB、UUID 或 ROM。原始完整备份、NVRAM 快照和个人日志没有放入本仓库历史。
 
-## Desktop configuration
+## 台式机配置
 
-Shared hardware:
+共用硬件：
 
-- Intel Core i5-12400F, 6 cores / 12 threads
-- MSI B760 DDR4 motherboard
-- AMD Radeon RX 6600 XT, 8 GB
-- Realtek RTL8125 Ethernet
-- Broadcom BCM43xx Wi-Fi + Bluetooth
-- ALC897 audio
+- Intel Core i5-12400F，6 核 12 线程
+- MSI B760 DDR4 主板
+- AMD Radeon RX 6600 XT，8 GB 显存
+- Realtek RTL8125 有线网卡
+- Broadcom Wi‑Fi + 蓝牙
+- ALC897 音频
 - WD SN580 NVMe
 
-Two separate EFI configurations are provided because the macOS versions need different driver sets:
+由于 macOS 15 和 macOS 26 需要的无线、音频驱动不同，仓库分成两套 EFI：
 
-- `desktop/macOS-15/EFI` — macOS 15 Sequoia EFI, including the older Broadcom/Wi-Fi and legacy audio configuration.
-- `desktop/macOS-26/EFI` — macOS 26 Tahoe EFI with Darwin-version-isolated Broadcom and HDA drivers (`SimpleBCM`, `SimpleHDA` and related kexts).
+- `desktop/macOS-15/EFI` — macOS 15 Sequoia EFI，保留旧 Broadcom/Wi‑Fi 和旧音频配置。
+- `desktop/macOS-26/EFI` — macOS 26 Tahoe EFI，使用按 Darwin 版本隔离的 Broadcom/HDA 驱动，例如 `SimpleBCM`、`SimpleHDA` 等。
 
-Do not mix the desktop EFI with the 930QCG EFI. The desktop uses `MacPro7,1`; the 930QCG uses `MacBookPro16,2`.
+不要把台式机 EFI 与 930QCG EFI 混用：台式机使用 `MacPro7,1`，930QCG 使用 `MacBookPro16,2`。
 
-## 930QCG configuration
+## 930QCG 配置
 
-- Samsung Galaxy Book Flex 930QCG / NP930QCG
-- Intel Core i5-1035G4, 4 cores / 8 threads
-- Intel Iris Plus Graphics
-- Intel CNVi Wi-Fi + Intel Bluetooth
-- VoodooI2C / VoodooPS2 input
-- ACPI battery, LID, ALS, FN keys and USB mapping are machine-specific
-- `ForbiddenItlwm`, `BTLEAdvFixup`, `IntelBluetoothFirmware` and related kexts are experimental; verify against your exact macOS build
+- 三星 Galaxy Book Flex 930QCG / NP930QCG
+- Intel Core i5-1035G4，4 核 8 线程
+- Intel Iris Plus Graphics 核显
+- Intel CNVi Wi‑Fi + Intel 蓝牙
+- VoodooI2C / VoodooPS2 输入
+- ACPI 电池、LID、ALS、FN 键和 USB 映射均为该机型专用
+- `ForbiddenItlwm`、`BTLEAdvFixup`、`IntelBluetoothFirmware` 等驱动属于实验性方案，使用前要核对具体 macOS 版本
 
-## Usage
+## 使用方法
 
-1. Back up your current EFI first.
-2. Choose only the folder matching your machine and macOS version.
-3. Generate new SMBIOS values for your machine.
-4. Review `boot-args`, SIP (`csr-active-config`) and kext versions.
-5. Test from a USB EFI before replacing the internal EFI.
-6. Do not use a desktop EFI on a laptop or a laptop EFI on a desktop.
+1. 先备份当前能启动的 EFI。
+2. 只选择与你的机型和 macOS 版本对应的目录。
+3. 生成自己的 SMBIOS 身份字段。
+4. 核对 `boot-args`、SIP（`csr-active-config`）和 kext 版本。
+5. 建议先用 U 盘验证，再替换内置盘 EFI。
+6. 不要把台式机 EFI 用在笔记本上，也不要把笔记本 EFI 用在台式机上。
 
-## Validation
+## 校验
 
-`validation.txt` records the OpenCore `ocvalidate` results where available. `plutil` and sanitization checks were also run before publication.
+`validation.txt` 记录了 OpenCore `ocvalidate` 的检查结果；`SHA256SUMS.txt` 提供文件校验值。发布前已执行 `plutil` 和敏感字段检查。
 
-## Repository structure
+## 目录结构
 
 ```text
 InterBlackMac/
@@ -77,11 +77,12 @@ InterBlackMac/
 ├── tools/
 ├── README.md
 ├── SECURITY.md
+├── validation.txt
 └── SHA256SUMS.txt
 ```
 
-## Upstream software
+## 上游软件与风险
 
-This repository includes OpenCore and third-party kexts. Each component remains under its upstream license. See the upstream OpenCore, Lilu, VirtualSMC, WhateverGreen, AppleALC, VoodooI2C, VoodooPS2, IntelBluetooth, ForbiddenItlwm and related project pages for source and license details.
+本仓库包含 OpenCore 及第三方 kext。各组件遵循上游许可证，源码和许可证请查看 OpenCore、Lilu、VirtualSMC、WhateverGreen、AppleALC、VoodooI2C、VoodooPS2、IntelBluetooth、ForbiddenItlwm 等项目页面。
 
-Only use these files for compatible hardware research and personal testing. macOS installation and EFI modification carry risk of data loss.
+这些文件仅用于兼容性研究和个人测试。安装 macOS、修改 EFI 和更换驱动都可能导致系统无法启动或数据丢失，请先备份。

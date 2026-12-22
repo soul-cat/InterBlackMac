@@ -1,10 +1,8 @@
-# Desktop EFI — macOS 15 / macOS 26
+# 台式机 EFI
 
-This desktop folder contains reference EFI packages for the desktop Hackintosh:
+本目录包含台式机两套参考 EFI：
 
-- `macOS-15/EFI` — original macOS 15 Sequoia EFI backup, including the pre-Tahoe Broadcom/Wi-Fi and legacy kext configuration.
-- `macOS-26/EFI` — final Dual-R4 EFI for macOS 26 Tahoe, with Darwin-version-isolated Broadcom and HDA drivers.
+- `macOS-15/EFI`：macOS 15 Sequoia 原始 EFI，保留旧 Broadcom/Wi‑Fi 和旧音频配置。
+- `macOS-26/EFI`：macOS 26 Tahoe 最终 EFI，使用按 Darwin 版本隔离的 Broadcom 和 HDA 驱动。
 
-The original dual-boot archive also contains a second `EFI13/` copy from the backup package. Do not mix the desktop `MacPro7,1` SMBIOS, USBMap, CPUFriend data or Broadcom kexts with the 930QCG notebook EFI.
-
-All public copies have their real SMBIOS identity fields cleared; generate your own values before use.
+两套 EFI 都使用 `MacPro7,1`，真实 SMBIOS 身份字段已清空。不要与 930QCG 的 `MacBookPro16,2` EFI 混用。

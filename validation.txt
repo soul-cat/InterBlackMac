@@ -1,4 +1,4 @@
-== /tmp/InterBlackMac/desktop/macOS-15/EFI/OC/config.plist
+== desktop/macOS-15/EFI/OC/config.plist
 
 NOTE: This version of ocvalidate is only compatible with OpenCore version 1.0.8!
 
@@ -12,16 +12,16 @@ Serialisation returns 5 errors!
 Booter->Quirks->ResizeAppleGpuBars is set to 8, which is not useful for macOS!
 CheckBooter returns 1 error!
 
-Completed validating /tmp/InterBlackMac/desktop/macOS-15/EFI/OC/config.plist in 0 ms. Found 6 issues requiring attention.
-== /tmp/InterBlackMac/desktop/macOS-26/EFI/OC/config.plist
+Completed validating desktop/macOS-15/EFI/OC/config.plist in 1 ms. Found 6 issues requiring attention.
+== desktop/macOS-26/EFI/OC/config.plist
 
 NOTE: This version of ocvalidate is only compatible with OpenCore version 1.0.8!
 
 
-Completed validating /tmp/InterBlackMac/desktop/macOS-26/EFI/OC/config.plist in 1 ms. No issues found.
-== /tmp/InterBlackMac/930QCG/EFI/OC/config.plist
+Completed validating desktop/macOS-26/EFI/OC/config.plist in 1 ms. No issues found.
+== 930QCG/EFI/OC/config.plist
 
 NOTE: This version of ocvalidate is only compatible with OpenCore version 1.0.8!
 
 
-Completed validating /tmp/InterBlackMac/930QCG/EFI/OC/config.plist in 1 ms. No issues found.
+Completed validating 930QCG/EFI/OC/config.plist in 1 ms. No issues found.
