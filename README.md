@@ -52,6 +52,7 @@ ROM                = ""
 - ACPI 电池、LID、ALS、FN 键和 USB 映射均为该机型专用
 - `ForbiddenItlwm`、`BTLEAdvFixup`、`IntelBluetoothFirmware` 等驱动属于实验性方案，使用前要核对具体 macOS 版本
 - [ICLCursor](930QCG/ICLCursor/README.md) 是可选的用户级工具，用于缓解 930QCG 登录后内屏指针重影，无需修改 EFI
+- [MetalCheck](930QCG/MetalCheck/README.md) 记录 ICL 媒体分析的十段驱动修正与系统加载验证，不包含驱动二进制或签名私钥
 
 ## 使用方法
 
@@ -75,7 +76,8 @@ InterBlackMac/
 │   └── macOS-26/EFI/
 ├── 930QCG/
 │   ├── EFI/
-│   └── ICLCursor/
+│   ├── ICLCursor/
+│   └── MetalCheck/
 ├── docs/
 ├── tools/
 ├── README.md

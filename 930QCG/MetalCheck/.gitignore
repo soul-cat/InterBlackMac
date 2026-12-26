@@ -1,0 +1,17 @@
+build/
+docs/
+.idea/
+.DS_Store
+.ruff_cache/
+__pycache__/
+*.pyc
+.env
+.env.*
+proxy/
+userdata/
+session/
+*_article
+*.docx
+*.pptx
+*.xlsx
+*.csv
