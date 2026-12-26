@@ -5,7 +5,8 @@
 *.orig
 *.log
 *.tar
-*.tar.gz
+*930QCG/MetalCheck/build/
+930QCG/MetalCheck/docs/
 *.zip
 *.img.gz
 *.NVRAM*
