@@ -2,6 +2,7 @@
 
 import json
 import unittest
+from unittest.mock import patch
 
 from tools import native_preheat as audit
 
@@ -30,6 +31,12 @@ ERROR = event("Metal", audit.FAILED)
 
 
 class NativePreheatTests(unittest.TestCase):
+    def test_sudo_preserves_login_user(self) -> None:
+        with patch.dict(audit.os.environ, {"SUDO_UID": "501"}):
+            self.assertEqual(audit.current_uid(), USER)
+        with patch.dict(audit.os.environ, clear=True):
+            self.assertEqual(audit.current_uid(), audit.os.getuid())
+
     def test_session_tag_separates_users_and_boots(self) -> None:
         tag = audit.session_tag(BOOT, USER)
         self.assertEqual(tag, audit.session_tag(BOOT.upper(), USER))

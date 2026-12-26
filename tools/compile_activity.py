@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import plistlib
 import re
 import subprocess
@@ -23,6 +22,7 @@ from tools.native_preheat import (
     TIME_FORMAT,
     TaskLog,
     Window,
+    current_uid,
     output,
     session_tag,
 )
@@ -106,7 +106,7 @@ def union_seconds(spans: list[Span]) -> float:
 
 
 def summarize(requests: Iterable[Request]) -> dict:
-    totals = {
+    counts: dict[str, int] = {
         "开始记录": 0,
         "明确失败": 0,
         "明确成功": 0,
@@ -115,12 +115,13 @@ def summarize(requests: Iterable[Request]) -> dict:
     }
     spans = []
     for req in requests:
-        totals["开始记录"] += len(req.started)
+        counts["开始记录"] += len(req.started)
         status, span = req.outcome()
-        totals[status] += 1
+        counts[status] += 1
         if span:
             spans.append(span)
     durations = [(end - start).total_seconds() * MILLIS for start, end in spans]
+    totals: dict[str, int | float | None] = dict(counts)
     totals["失败区间去重秒数"] = union_seconds(spans)
     totals["失败间隔中位数毫秒"] = round(median(durations), 3) if durations else None
     return totals
@@ -175,7 +176,7 @@ def analyze(
 def intel_plugin(name: str) -> dict:
     root = Path("/Library/GPUBundles" if name == TGL else "/System/Library/Extensions")
     bundle = root / f"{name}.bundle" / "Contents"
-    details = {"注册名": name}
+    details: dict[str, str | bool] = {"注册名": name}
     try:
         meta = plistlib.loads((bundle / "Info.plist").read_bytes())
         details["对应目录的包版本"] = meta.get("CFBundleShortVersionString")
@@ -212,6 +213,7 @@ def main() -> int:
     if sys.argv[1:] not in ([], ["--diagnostics"]):
         raise ValueError("仅支持可选参数 --diagnostics")
     clients = (MEDIA, *TEST_CLIENTS) if sys.argv[1:] else (MEDIA,)
+    uid = current_uid()
     boot = output("/usr/sbin/sysctl", "-n", "kern.bootsessionuuid")
     args = ["/usr/bin/log", "show", "--last", "boot", "--info", "--style", "ndjson"]
     with subprocess.Popen(
@@ -219,11 +221,11 @@ def main() -> int:
     ) as proc:
         if proc.stdout is None:
             raise RuntimeError("日志流不可用")
-        report = analyze(proc.stdout, boot, os.getuid(), clients)
+        report = analyze(proc.stdout, boot, uid, clients)
     if proc.returncode != 0:
         raise RuntimeError("系统日志读取失败")
     report["系统构建"] = output("/usr/bin/sw_vers", "-buildVersion")
-    report["启动标记"] = session_tag(boot, os.getuid())
+    report["启动标记"] = session_tag(boot, uid)
     report["Intel 加速器声明"] = graphics_snapshot()
     sys.stdout.write(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
     return 0 if report["按进程"] else 2

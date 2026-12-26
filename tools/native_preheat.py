@@ -165,7 +165,14 @@ def image_uuid() -> str | None:
     return match[0].upper() if match else None
 
 
+def current_uid() -> int:
+    """提权读取日志后，仍只检查调用 sudo 的登录用户。"""
+    value = os.environ.get("SUDO_UID")
+    return int(value) if value is not None else os.getuid()
+
+
 def audit() -> int:
+    uid = current_uid()
     boot = output("/usr/sbin/sysctl", "-n", "kern.bootsessionuuid")
     args = ["/usr/bin/log", "show", "--last", "boot", "--info", "--style", "ndjson"]
     with subprocess.Popen(
@@ -173,11 +180,11 @@ def audit() -> int:
     ) as proc:
         if proc.stdout is None:
             raise RuntimeError("没有日志输出流")
-        result, code = analyze(selected_events(proc.stdout, boot, os.getuid()))
+        result, code = analyze(selected_events(proc.stdout, boot, uid))
     if proc.returncode != 0:
         raise RuntimeError("读取统一日志失败")
     result["系统构建"] = output("/usr/bin/sw_vers", "-buildVersion")
-    result["启动标记"] = session_tag(boot, os.getuid())
+    result["启动标记"] = session_tag(boot, uid)
     result["系统ICL映像UUID"] = image_uuid()
     result["判读"] = {
         NO_ERRORS: "可查的完整预热区间未见编译失败，不能单凭此项确认修复",
