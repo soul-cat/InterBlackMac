@@ -22,6 +22,7 @@ void describeConfig(NSString *stage, const char *principal);
 // 限定本轮原始 ICL 样本。只观察本进程，不修改类、驱动选择或环境变量。
 static NSString *const BUNDLE = @"AppleIntelICLGraphicsMTLDriver.bundle";
 static NSString *const PROGRAM = @"Contents/MacOS/AppleIntelICLGraphicsMTLDriver";
+static NSString *const EXTERNAL = @"/Library/GPUBundles/AppleIntelICLGraphicsMTLDriver.bundle/Contents/MacOS/AppleIntelICLGraphicsMTLDriver";
 static NSString *const SYSTEM_DIR = @"/System/Library/Extensions";
 static const char UUID_TARGET[] = "455229FE-6C7B-3F38-8115-9634D9A1A0D5";
 static const char DIGEST[] = "117a1f675034544b9db56379b6d0ae17271186dfd36f719844c17726d297befb";
@@ -90,10 +91,13 @@ static BOOL verifyClass(Class cls, NSString *path, BOOL disk) {
     fprintf(stderr, "类 %s，来自缓存 %d，映像匹配 %d，同 UUID 映像数 %u\n",
             class_getName(cls), cached, matchesUUID(header), countICL());
     fprintf(stderr, "类所属文件 %s，映射文件 %s\n", origin ?: "未知", size > 0 ? backing : "未知");
-    if (!origin || !matchesUUID(header) || countICL() != 1 || cached == disk) return NO;
-    if (!disk) return !strcmp(origin, expected) && !strcmp(info.dli_fname, expected);
-    return size > 0 && sameFile(origin, expected) && sameFile(info.dli_fname, expected) &&
+    if (!origin || !matchesUUID(header) || countICL() != 1 || (disk && cached)) return NO;
+    if (disk) return size > 0 && sameFile(origin, expected) && sameFile(info.dli_fname, expected) &&
         sameFile(backing, expected);
+    if (cached) return !strcmp(origin, expected) && !strcmp(info.dli_fname, expected);
+    const char *external = EXTERNAL.fileSystemRepresentation;
+    return size > 0 && sameFile(origin, external) && sameFile(info.dli_fname, external) &&
+        sameFile(backing, external);
 }
 
 static BOOL openDriver(NSString *mode, NSString *path) {
@@ -180,6 +184,8 @@ static int runProbe(NSString *mode, NSString *work) {
     if (countICL() || _dyld_shared_cache_contains_path(file) == disk) return MISMATCH;
     if (disk && !matchesFile(path, mode)) return MISMATCH;
     if (native) return checkDefault(path, NO, work);
+
+
     if ([mode isEqual:@"preflight"]) {
         BOOL ok = dlopen_preflight(file);
         fprintf(stderr, "预检 %d\n", ok);
