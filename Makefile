@@ -102,6 +102,10 @@ port: $(PORT_BIN) $(PORT_HOST) $(PORT_BUILD)
 test-port: port
 	$(PYTHON) -B tests/verify_port.py
 
+test-system-port:
+	$(PYTHON) -B -m unittest discover -s tests -p test_prepare_system_port.py
+	sh -n tools/system_port.sh
+
 build/DriverLoad: tests/driver_load.m tests/driver_math.m src/pool.m src/observer.h
 	mkdir -p build
 	$(CC) $(FLAGS) $< tests/driver_math.m src/pool.m $(FRAMEWORKS) -o $@
