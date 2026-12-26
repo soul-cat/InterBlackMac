@@ -1,0 +1,14 @@
+build/
+docs/
+.idea/
+.DS_Store
+.env
+.env.*
+proxy/
+userdata/
+session/
+*_article
+*.docx
+*.pptx
+*.xlsx
+*.csv
