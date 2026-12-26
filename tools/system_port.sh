@@ -9,6 +9,7 @@ ESP=/tmp/metalcheck-esp
 BACKUP=/System/Volumes/Data/MetalCheck-backup
 CONFIG="$ESP/EFI/OC/config.plist"
 STATE=/tmp/metalcheck-state
+DRIVER_BINARY=AppleIntelICLGraphicsMTLDriver
 
 fail() { printf '错误：%s\n' "$*" >&2; exit 2; }
 sudo_check() {
@@ -26,7 +27,7 @@ save_original() {
     sudo cp "$CONFIG" "$STATE.plist"
 }
 validate_payload() {
-    test -f "$ROOT/payload/$DRIVER/Contents/MacOS/AppleIntelICLGraphicsMTLDriver" || fail "缺少驱动"
+    test -f "$ROOT/payload/$DRIVER/Contents/MacOS/$DRIVER_BINARY" || fail "缺少驱动"
     codesign --verify --deep --strict "$ROOT/payload/$DRIVER"
     for item in AMFIAnchor.kext MetalCheckAnchor.kext; do
         test -f "$ROOT/$item/Contents/Info.plist" || fail "缺少 $item"
@@ -48,6 +49,18 @@ install_payload() {
     sudo cp "$ROOT/config.plist" "$CONFIG"
     sudo plutil -lint "$CONFIG"
 }
+replace_payload() {
+    test -d "/Library/GPUBundles/$DRIVER" || fail "没有可替换的已验证 ICL 外部驱动"
+    codesign --verify --deep --strict "/Library/GPUBundles/$DRIVER" || fail "现有驱动签名无效，保留不动"
+    sudo rm -rf "$BACKUP/$DRIVER"
+    sudo cp -R "/Library/GPUBundles/$DRIVER" "$BACKUP/$DRIVER"
+    sudo ditto "$ROOT/payload/$DRIVER" "/Library/GPUBundles/$DRIVER"
+    sudo chown -R root:wheel "/Library/GPUBundles/$DRIVER"
+    codesign --verify --deep --strict "/Library/GPUBundles/$DRIVER"
+    cmp "$ROOT/payload/$DRIVER/Contents/MacOS/$DRIVER_BINARY" \
+        "/Library/GPUBundles/$DRIVER/Contents/MacOS/$DRIVER_BINARY" || fail "替换后文件不一致"
+}
+
 remove_payload() {
     test -f "$BACKUP/config.plist" || fail "没有可回退的配置备份"
     sudo cp "$BACKUP/config.plist" "$CONFIG"
@@ -68,5 +81,11 @@ case "$MODE" in
         if test "$MODE" = install; then install_payload; else remove_payload; fi
         printf '%s 完成。请人工重启；失败时从 OpenCore 使用备份配置恢复。\n' "$MODE"
         ;;
-    *) fail "用法：$0 [preflight|install|uninstall]" ;;
+    replace)
+        sudo_check
+        validate_payload
+        replace_payload
+        printf '%s 完成。请人工重启；当前包已备份至 %s。\n' "$MODE" "$BACKUP/$DRIVER"
+        ;;
+    *) fail "用法：$0 [preflight|install|replace|uninstall]" ;;
 esac
